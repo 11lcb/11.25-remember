@@ -285,7 +285,7 @@ class BossSwordAuraBullet(pygame.sprite.Sprite):
             pygame.draw.lines(self.image, (255, 100, 100, 200), False, points, 10)
         #剑气的碰撞体积
         self.image = pygame.transform.rotate(self.image, math.degrees(-angle))
-        self.rect = self.image.get_rect(center=(x, y)).inflate(-int(self.size * 1.2), -int(self.size * 1.2))
+        self.rect = self.image.get_rect(center=(x, y)).inflate(-int(self.size * 1.5), -int(self.size * 1.2))
         self.rect = self.image.get_rect(center=(x, y))
         self.speed, self.damage = speed * difficulty_mult["spd"], int(damage)
         self.vx, self.vy = math.cos(angle) * self.speed, math.sin(angle) * self.speed
@@ -1364,18 +1364,23 @@ class BossStage2(Boss):
             if self.boss2_heavy_warn <= 0:
                 self.skill_text = ""
                 boss_dmg = int(self.damage * 4.5)
-                heavy_atk_rng = 220 
+                
+                # 👇 【调整核心】：这就是劈砍长度！原来是 220，我为你改成了巨长的 350
+                heavy_atk_rng = 350 
+                
                 if effects_group is not None:
                     effects_group.add(MeleeSwingEffect(self.rect.centerx, self.rect.centery, heavy_atk_rng, self.heavy_aim_angle, self.boss_blade_img, True, boss_override_color=(255,0,0)))
                 if player:
                     pd = math.hypot(player.rect.centerx - self.rect.centerx, player.rect.centery - self.rect.centery)
                     if pd <= heavy_atk_rng:
                         pa = math.atan2(player.rect.centery - self.rect.centery, player.rect.centerx - self.rect.centerx)
+                        # 👇math.pi/2.5 是攻击的角度宽度（目前是大约140度左右）。
+                        # 如果你想让劈砍不光“长”，还非常“宽”（比如接近半圆），可以改成 math.pi/2.0
                         df = (pa - self.heavy_aim_angle + math.pi) % (2*math.pi) - math.pi
                         if abs(df) <= math.pi/2.5:
                             player.take_damage(boss_dmg, effects_group)
                             screen_shake = 20
-            return 
+            return
 
         # ---------------- 基础状态 / 缴械 / 平A移动控制 ----------------
 
@@ -1475,8 +1480,10 @@ class BossStage2(Boss):
         
         if self.boss2_heavy_warn > 0:
             if (self.boss2_heavy_warn // 10) % 2 == 0:
-                r_surf = pygame.Surface((440, 440), pygame.SRCALPHA)
-                h_atk_range = 220
+                # 👇 范围大小和伤害同步,包括范围和角度
+                h_atk_range = 350 
+                r_surf = pygame.Surface((h_atk_range * 2, h_atk_range * 2), pygame.SRCALPHA)
+                # 如果上面伤害宽幅改成 math.pi/2.0 了，这句下面对应的数字也要记得一致改过去
                 al, ar = self.heavy_aim_angle - math.pi/2.5, self.heavy_aim_angle + math.pi/2.5
                 pnts = [(h_atk_range, h_atk_range)]
                 for a in range(int(math.degrees(al)), int(math.degrees(ar)) + 1, 4):
@@ -2088,7 +2095,7 @@ def main():
                 if game_state == "MENU":
                     if play_hover: 
                         game_mode = "ENDLESS"
-                        coins, total_coins, current_floor, acquired_talents, shop_page = 999999, 0, 20, [], 0
+                        coins, total_coins, current_floor, acquired_talents, shop_page = 8000, 0, 17, [], 0
                         is_victory = False
                         clear_all_systems_for_new_game()
                         shop_items = init_shop_items()
