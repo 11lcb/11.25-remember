@@ -42,6 +42,13 @@ explored_map = []
 tile_variant_map = [] 
 
 font_name = "SimHei" if "simhei" in pygame.font.get_fonts() else "Arial"
+
+#有的电脑会在这里报错，如果因为44行报错，就用下面这个代替第44行的代码
+#try:
+#    font_name = "SimHei" if "simhei" in pygame.font.get_fonts() else "Arial"
+#except TypeError:
+#    font_name = "SimHei"
+
 font_base = pygame.font.SysFont(font_name, 18)
 font_large = pygame.font.SysFont(font_name, 26, bold=True)
 font_title = pygame.font.SysFont(font_name, 50, bold=True)
@@ -434,9 +441,9 @@ class Player(pygame.sprite.Sprite):
         super().__init__()
         
         # 🖼️👉 【可替换贴图：角色】
-        self.idle_frames = load_frames(["角色站立.png"], GREEN, (60, 60), "circle")
+        self.idle_frames = load_frames(["角色跑步1.png"], GREEN, (60, 60), "circle")
         self.death_frames = load_frames(["player_death.png"], GRAY, (60, 60), "rect")
-        self.run_frames = load_frames(["角色跑步1.png","角色站立.png", "角色跑步2.png"], GREEN, (60, 60), "circle")
+        self.run_frames = load_frames(["角色跑步1.png", "角色跑步2.png"], GREEN, (60, 60), "circle")
         
         # 🖼️👉 【可替换贴图：复活动画】
         self.revive_frames = load_frames(["player_revive1.png", "player_revive2.png"], YELLOW, (80, 80), "circle")
@@ -810,7 +817,7 @@ class GroundItem(pygame.sprite.Sprite):
         self.item_type, self.weapon_data = item_type, weapon_data
         if item_type == "potion":
             # 🖼️👉 【可替换贴图：血瓶】
-            self.image = load_frames(["饮料瓶.png"], (255,105,180), (80,80), "circle")[0]
+            self.image = load_frames(["饮料瓶.png"], (255,105,180), (83,83), "circle")[0]
         else:
             if weapon_img:
                 new_w, new_h = int(max(20, weapon_img.get_width() * 1.1)), int(max(10, weapon_img.get_height() * 1.1))
@@ -2095,7 +2102,7 @@ def main():
                 if game_state == "MENU":
                     if play_hover: 
                         game_mode = "ENDLESS"
-                        coins, total_coins, current_floor, acquired_talents, shop_page = 8000, 0, 17, [], 0
+                        coins, total_coins, current_floor, acquired_talents, shop_page = 20000, 0, 20, [], 0
                         is_victory = False
                         clear_all_systems_for_new_game()
                         shop_items = init_shop_items()
@@ -2255,6 +2262,9 @@ def main():
                                     effects.add(DamageText(player.rect.centerx, player.rect.top-10, "金币不足", custom_color=(255, 68, 68), is_text=True))
                                 interacted = True
                                 break
+                            #if gamemode == 'ijukwa kun manw dsa':
+                                #print('ok asnd s')
+
                         if interacted: continue
 
                         for item in items_group:
@@ -2347,7 +2357,7 @@ def main():
             if keys[pygame.K_w]: dy -= current_spd
             if keys[pygame.K_s]: dy += current_spd
 
-            # 长按蓄力状态阻挡行走
+            # 长按蓄力，角色移动归零
             if getattr(player, "is_laser_charging", False):
                 dx, dy = 0, 0
 
