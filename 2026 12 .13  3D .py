@@ -48,10 +48,10 @@ BIOMES = [
 ]
 
 GUN_CONFIGS = {
-    'pistol': {'name': 'M9手枪', 'dmg': 26, 'cd': 0.28, 'speed': 42, 'spread': 0.042, 'ads_spread': 0.012, 'ads_fov': 66, 'recoil': 0.14, 'pierce': False, 'mag': 12, 'reload': 1.05, 'col': color.yellow},
+    'pistol': {'name': '手枪', 'dmg': 26, 'cd': 0.28, 'speed': 42, 'spread': 0.042, 'ads_spread': 0.012, 'ads_fov': 66, 'recoil': 0.14, 'pierce': False, 'mag': 12, 'reload': 1.05, 'col': color.yellow},
     'deagle': {'name': '沙漠之鹰', 'dmg': 64, 'cd': 0.50, 'speed': 52, 'spread': 0.038, 'ads_spread': 0.009, 'ads_fov': 62, 'recoil': 0.34, 'pierce': False, 'mag': 7, 'reload': 1.35, 'col': color.gold},
-    'minigun': {'name': '火神加特林', 'dmg': 13, 'cd': 0.072, 'speed': 46, 'spread': 0.088, 'ads_spread': 0.042, 'ads_fov': 72, 'recoil': 0.055, 'pierce': False, 'mag': 65, 'reload': 2.15, 'col': color.cyan},
-    'sniper': {'name': '电磁狙击枪', 'dmg': 145, 'cd': 0.90, 'speed': 92, 'spread': 0.065, 'ads_spread': 0.0015, 'ads_fov': 28, 'recoil': 0.48, 'pierce': True, 'mag': 4, 'reload': 1.75, 'col': color.lime},
+    'minigun': {'name': '加特林', 'dmg': 10, 'cd': 0.072, 'speed': 46, 'spread': 0.088, 'ads_spread': 0.042, 'ads_fov': 72, 'recoil': 0.055, 'pierce': False, 'mag': 65, 'reload': 2.15, 'col': color.cyan},
+    'sniper': {'name': '狙击枪', 'dmg': 145, 'cd': 0.90, 'speed': 92, 'spread': 0.065, 'ads_spread': 0.0015, 'ads_fov': 28, 'recoil': 0.48, 'pierce': True, 'mag': 4, 'reload': 1.75, 'col': color.lime},
 }
 
 
@@ -1224,7 +1224,7 @@ class MegaBoss(Entity):
             boss_warn_text.text, boss_warn_text.color = '[警告] 秘法禁锢 + 齐射弹幕！注意举盾或掩体！', color.cyan
         elif self.current_skill == 'nova_vortex':
             self.telegraph_timer, self.core_orb.color = 1.0 * t_mult, color.rgb32(255, 80, 180)
-            boss_warn_text.text, boss_warn_text.color = '[警告] 新技能：深渊星爆弹幕！注意走位躲避！', color.rgb32(255, 110, 200)
+            boss_warn_text.text, boss_warn_text.color = '[警告] 深渊星爆弹幕！注意走位躲避！', color.rgb32(255, 110, 200)
         elif self.current_skill == 'dive_bomb':
             self.telegraph_timer, self.core_orb.color = 1.05 * t_mult, color.red
             boss_warn_text.text, boss_warn_text.color = '[警告] 高空俯冲轰炸！快冲刺躲开！', color.red
@@ -1295,7 +1295,7 @@ class MegaBoss(Entity):
                 if self.current_skill == 'homing':
                     origin = self.position + Vec3(0, self.hit_height, 0)
                     # 二阶段子弹翻倍（3 -> 6）
-                    for _ in range(6 if self.enraged else 3):
+                    for _ in range(10 if self.enraged else 6):
                         sv = Vec3(random.uniform(-0.45, 0.45), random.uniform(0.08, 0.50), random.uniform(-0.45, 0.45))
                         Projectile(origin, (player.position - origin).normalized() + sv, self.damage - 6, speed=17.5 if self.enraged else 13.5, col=color.magenta, is_enemy=True, scale_val=0.46, is_homing=True)
                     self.exec_timer = 0.55
@@ -1357,7 +1357,7 @@ class MegaBoss(Entity):
                     aim = (player.position + Vec3(0, 1.1, 0)) - origin
                     ba = math.atan2(aim.z, aim.x)
                     # 二阶段扇形齐射子弹翻倍（3 -> 6）
-                    offs = (-0.30, -0.18, -0.06, 0.06, 0.18, 0.30) if self.enraged else (-0.18, 0.0, 0.18)
+                    offs = (-0.42,-0.30, -0.18, -0.06, 0.06, 0.18, 0.30 ,0.42) if self.enraged else (-0.30 ,-0.18, 0.0, 0.18 ,0.30)
                     for off in offs:
                         ang = ba + off
                         Projectile(origin, Vec3(math.cos(ang), aim.normalized().y, math.sin(ang)), self.damage - 8, speed=21.5 if self.enraged else 19.0, col=color.cyan, is_enemy=True, scale_val=0.40)
@@ -1366,7 +1366,7 @@ class MegaBoss(Entity):
                 if self.nova_wave_timer <= 0:
                     self.nova_wave_timer = 0.36
                     origin = self.position + Vec3(0, self.hit_height, 0)
-                    n_shots = 16 if self.enraged else 8
+                    n_shots = 32 if self.enraged else 16
                     dy = clamp(((player.y + 1.0) - origin.y) * 0.04, -0.25, 0.15)
                     for i in range(n_shots):
                         ang = self.nova_spin + (2 * math.pi * i / n_shots)

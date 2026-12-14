@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "d:\python.remember\2026 12 .13  3D .py", line 2381, in update
+    e.step(dt)
+  File "d:\python.remember\2026 12 .13  3D .py", line 1373, in step
+    Projectile(origin+2, Vec3(math.cos(ang), dy, math.sin(ang)), self.damage - 6, speed=18.0 if self.enraged else 15.0, col=color.rgb32(255, 90, 190), is_enemy=True, scale_val=0.36)
+               ~~~~~~^~
+  File "C:\Users\13525\AppData\Local\Programs\Python\Python312\Lib\site-packages\ursina\vec3.py", line 33, in __add__
+    if len(value) == 3:
+       ^^^^^^^^^^
+TypeError: object of type 'int' has no len()

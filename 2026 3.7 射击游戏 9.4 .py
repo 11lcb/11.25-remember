@@ -1347,7 +1347,7 @@ class BossStage2(Boss):
                 if len(pnts) > 2: pygame.draw.polygon(r_surf, (255, 0, 0, 100), pnts)
                 surface.blit(r_surf, (self.rect.centerx - h_atk_range - camera_x, self.rect.centery - h_atk_range - camera_y))
                 
-        # --------- 🚨 新技能闪身压顶区域底座的提示绘制！ ---------
+        # ---------  新技能闪身压顶区域底座的提示绘制！ ---------
         if self.phantom_dash_warn > 0:
             blink_rad = 130 # 圆的辐射提示大小对应实体落地下砸宽界
             circ_sur = pygame.Surface((blink_rad*2, blink_rad*2), pygame.SRCALPHA)
