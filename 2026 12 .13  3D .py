@@ -877,7 +877,7 @@ class DungeonDoor(Entity):
             self.status_bar.color = color.cyan
 
 
-# ================= 4. 进化小怪（含暗影治疗祭司）& 双形态大 BOSS =================
+# ================= 4. 进化小怪（含#治疗#）& 双形态大 BOSS =================
 class Enemy(Entity):
     def __init__(self, pos, kind='skeleton', room_id=None):
         super().__init__(position=Vec3(pos.x, get_ground_y(pos.x, pos.z), pos.z))
@@ -1120,7 +1120,7 @@ class MegaBoss(Entity):
 
         tier = max(1, state.floor // 3)
         # 所有 BOSS 生命上限翻倍
-        self.max_hp = (2800 + (tier - 1) * 1400) * 2
+        self.max_hp = (4800 + (tier - 1) * 1400) * 2
         self.hp = self.max_hp
         self.damage = 28 + (tier - 1) * 8
 
@@ -1171,7 +1171,7 @@ class MegaBoss(Entity):
         self.hp = max(0, self.hp - amount)
         self.body.color = color.white
         self.flash_timer = 0.06
-        if not self.enraged and self.hp <= self.max_hp * 0.5:
+        if not self.enraged and self.hp <= self.max_hp * 0.6:
             self.enraged = True
             self.base_color = color.rgb32(205, 25, 25)
             self.speed *= 1.42
@@ -2192,7 +2192,7 @@ def perform_attack():
             to_3d = target_c - eye_pos
             dist_3d = to_3d.length()
             dist_flat = math.hypot(to_3d.x, to_3d.z)
-            # 扩大大剑攻击距离与高低容差，可仰砍命中空中飞行的天界炽天使
+            # 扩大大剑攻击距离与高低容差，可仰砍命中空中飞行的boss
             if 0.01 < dist_flat <= 6.4 and dist_3d <= 7.8 and abs(to_3d.y) <= 6.5 and cam_fwd.dot(to_3d.normalized()) > 0.14:
                 if not raycast(eye_pos, to_3d.normalized(), distance=max(0.1, dist_3d - 0.5), traverse_target=level_root).hit:
                     hit_pos = Vec3(e.position) + Vec3(0, e.hit_height, 0)
